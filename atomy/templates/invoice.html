@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Invoice #{{ order.id }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; padding: 40px 20px; color: #333; }
+        .invoice-box {
+            max-width: 800px; margin: auto; padding: 40px; border: 1px solid #eee;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); background: white; border-radius: 8px;
+        }
+        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #66bb6a; padding-bottom: 20px; margin-bottom: 20px; }
+        .header h1 { color: #2c5e31; margin: 0; }
+        .details-grid { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f7fbfa; color: #2c5e31; }
+        .total-row { font-weight: bold; font-size: 18px; color: #2c5e31; }
+        .print-btn { background-color: #333; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; display: block; width: 150px; margin: auto; margin-top: 30px;}
+        .print-btn:hover { background-color: #555; }
+        
+        /* Hide the print button when actually printing */
+        @media print {
+            .print-btn { display: none; }
+            body { background-color: white; padding: 0; }
+            .invoice-box { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="invoice-box">
+        <div class="header">
+            <div>
+                <h1>Atomy Wellness</h1>
+                <p style="margin: 5px 0; color: #666;">OPC Official Sales Invoice</p>
+            </div>
+            <div style="text-align: right;">
+                <h2 style="margin: 0; color: #555;">INVOICE #{{ "%05d" | format(order.id) }}</h2>
+                <p style="margin: 5px 0;">Date: {{ order.created_at[:10] }}</p>
+                <p style="margin: 5px 0; font-weight: bold; color: #856404;">Status: {{ order.status }}</p>
+            </div>
+        </div>
+
+        <div class="details-grid">
+            <div>
+                <strong>Billed To:</strong><br>
+                {{ order.customer_name }}<br>
+                {{ order.address }}
+            </div>
+        </div>
+
+        <table>
+            <tr>
+                <th>Item Description</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+            </tr>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td>PHP {{ item.price | currency }}</td>
+<td>PHP {{ (item.price * item.quantity) | currency }}</td>
+                <td>PHP {{ "%.2f"|format(item.price * item.quantity) }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="3" style="text-align: right;">Total Amount Due:</td>
+                <td>PHP {{ "%.2f"|format(order.total_price) }}</td>
+            </tr>
+        </table>
+
+        <div style="text-align: center; color: #666; font-size: 14px; margin-top: 50px;">
+            <p>Thank you for your business.</p>
+            <p>Payment has been submitted via BPI and is currently pending manual verification.</p>
+        </div>
+    </div>
+    
+    <button class="print-btn" onclick="window.print()">🖨️ Print Invoice</button>
+    
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="/products" style="color: #004a99; text-decoration: none;">← Return to Storefront</a>
+    </div>
+
+</body>
+</html>

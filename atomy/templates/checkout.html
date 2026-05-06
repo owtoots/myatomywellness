@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Checkout</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f7fbfa; 
+            color: #2c3e50; 
+            margin: 0;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .checkout-container {
+            background: #ffffff;
+            max-width: 500px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h2 { color: #2c5e31; margin-top: 0; }
+        .instruction-text { color: #555; line-height: 1.6; margin-bottom: 25px; }
+        
+        /* The QR Code Image */
+        .qr-box {
+            border: 2px dashed #66bb6a;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #fbfcfa;
+            margin-bottom: 30px;
+        }
+        .qr-box img {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        
+        /* Form Inputs */
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            background-color: #fbfbfb;
+        }
+        input[type="text"]:focus {
+            border-color: #66bb6a;
+            outline: none;
+            background-color: #ffffff;
+        }
+        label {
+            display: block;
+            text-align: left;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        button[type="submit"] {
+            background-color: #66bb6a; 
+            color: white; 
+            padding: 15px; 
+            border: none; 
+            cursor: pointer; 
+            border-radius: 6px; 
+            width: 100%; 
+            font-size: 18px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        button[type="submit"]:hover { background-color: #55a659; }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #004a99;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="checkout-container">
+        <h2>Secure BPI Payment</h2>
+        <p class="instruction-text">
+            To complete your order, please scan the QR code below using your BPI mobile app to transfer the total amount. Once transferred, fill out your delivery details and upload a screenshot of your receipt.
+        </p>
+
+        <div class="qr-box">
+            <img src="/static/images/bpi_qr.jpg" alt="BPI QR Code">
+            <p style="margin: 10px 0 0 0; font-weight: bold; color: #55a659;">Scan to Pay</p>
+        </div>
+
+        <form action="/checkout" method="POST" enctype="multipart/form-data">
+            
+            <label>Full Name:</label>
+            <input type="text" name="customer_name" required placeholder="Enter your full name">
+
+            <label>Full Delivery Address:</label>
+            <input type="text" name="address" required placeholder="House No., Street, Barangay, City, Zip">
+            
+            <label>Upload BPI Transfer Receipt:</label>
+            <input type="file" name="receipt" accept="image/*" required>
+            
+            <button type="submit">Submit Order & Payment</button>
+        </form>
+        
+    </div>
+    
+    <a href="/cart" class="back-link">← Go back to Cart</a>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f9; }
+        .box { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; margin: 20px 0; box-sizing: border-box; }
+        .login-box { width: 400px; margin: 50px auto; }
+        input[type="text"], input[type="number"], input[type="password"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button.primary-btn { background-color: #333; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; }
+        button.primary-btn:hover { background-color: #555; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #eee; }
+        .qty-btn { padding: 5px 12px; font-size: 16px; border: none; border-radius: 3px; cursor: pointer; color: white; }
+        .btn-plus { background-color: #28a745; }
+        .btn-minus { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+
+    {% if session.get('is_admin') %}
+        <div style="max-width: 900px; margin: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h1>Store Control Panel</h1>
+                <a href="/logout" style="color: red; text-decoration: none; font-weight: bold;">Logout</a>
+            </div>
+            
+            <div class="box">
+                <h2 style="margin-top: 0; color: #004a99;">👥 Pending Partner Applications</h2>
+                <table>
+                    <tr>
+                        <th>Name</th>
+                        <th>Contact Info</th>
+                        <th>Username</th>
+                        <th>View ID</th>
+                    </tr>
+                    {% for partner in pending_partners %}
+                    <tr>
+                        <td><b>{{ partner.fullname }}</b></td>
+                        <td>{{ partner.email }}<br><b>{{ partner.mobile }}</b></td>
+                        <td>{{ partner.username }}</td>
+                        <td><a href="/static/ids/{{ partner.id_image_url }}" target="_blank">View ID</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" style="text-align: center;">No new applications.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="box">
+                <h2 style="margin-top: 0; color: #28a745;">📦 Live Inventory Tracker</h2>
+                <table>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Action</th>
+                    </tr>
+                    {% for p in products %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td>{{ p.category }}</td>
+                        <td>PHP {{ p.price }}</td>
+                        <td style="display: flex; align-items: center; gap: 15px; border: none;">
+                            <form action="/update_stock" method="POST" style="margin: 0;">
+                                <input type="hidden" name="product_id" value="{{ p.id }}">
+                                <input type="hidden" name="action" value="decrease">
+                                <button type="submit" class="qty-btn btn-minus">-</button>
+                            </form>
+                            <span style="font-size: 18px; font-weight: bold;">{{ p.stock }}</span>
+                            <form action="/update_stock" method="POST" style="margin: 0;">
+                                <input type="hidden" name="product_id" value="{{ p.id }}">
+                                <input type="hidden" name="action" value="increase">
+                                <button type="submit" class="qty-btn btn-plus">+</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form action="/delete_product" method="POST" onsubmit="return confirm('Delete {{ p.name }}?');">
+                                <input type="hidden" name="product_id" value="{{ p.id }}">
+                                <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer;">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="box">
+                <h2>➕ Create New Product</h2>
+                <form action="/add_product" method="POST" enctype="multipart/form-data">
+                    <label><b>Product Name:</b></label>
+                    <input type="text" name="name" required>
+                    <label><b>Category:</b></label>
+                    <input type="text" name="category" required>
+                    <label><b>Price (PHP):</b></label>
+                    <input type="number" step="0.01" name="price" required>
+                    <label><b>Upload Product Image:</b></label><br>
+                    <input type="file" name="product_image" accept="image/*" style="margin-bottom: 20px;"><br>
+                    <button type="submit" class="primary-btn">+ Add to Storefront</button>
+                </form>
+            </div>
+            
+            <a href="/products" style="display: block; margin-top: 20px; color: #004a99;">← Go back to Store</a>
+        </div>
+
+    {% else %}
+        <div class="box login-box">
+            <h2 style="text-align: center;">Admin Login</h2>
+            <form action="/admin" method="POST">
+                <input type="password" name="password" required placeholder="Enter password...">
+                <button type="submit" class="primary-btn">Access Dashboard</button>
+            </form>
+        </div>
+    {% endif %}
+
+</body>
+</html>

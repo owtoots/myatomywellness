@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Our Products</title>
+    <style>
+        /* Global Page Styling */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f7fbfa; 
+            color: #2c3e50; 
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* The Tabs Navigation */
+        .tab { 
+            overflow: hidden; 
+            background-color: #ffffff; 
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .tab button { 
+            background-color: inherit; 
+            float: left; 
+            border: none; 
+            outline: none; 
+            cursor: pointer; 
+            padding: 16px 24px; 
+            transition: 0.3s; 
+            font-size: 16px; 
+            color: #555;
+            font-weight: 500;
+        }
+        .tab button:hover { 
+            background-color: #eaf5ec; 
+            color: #66bb6a;
+        }
+        .tab button.active { 
+            background-color: #eaf5ec; 
+            color: #55a659;
+            border-bottom: 3px solid #66bb6a; 
+        }
+        
+        .tabcontent { 
+            display: none; 
+            padding: 20px 0; 
+            animation: fadeEffect 0.5s; 
+        }
+        @keyframes fadeEffect { from {opacity: 0;} to {opacity: 1;} }
+        
+        .product-grid { display: flex; gap: 25px; flex-wrap: wrap; }
+        .product-card { 
+            background: #ffffff;
+            padding: 20px; 
+            border-radius: 12px; 
+            width: 220px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+        h3 { margin-top: 10px; font-size: 18px; }
+        .product-card p { color: #55a659; font-weight: bold; font-size: 18px; }
+        button[type="submit"] {
+            background-color: #66bb6a; color: white; padding: 12px; border: none; cursor: pointer; border-radius: 6px; width: 100%; font-weight: bold;
+        }
+        button[type="submit"]:hover { background-color: #55a659; }
+
+        /* --- MEMBERSHIP FORM STYLING (BIG & READABLE) --- */
+        #Membership form {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            max-width: 500px; 
+        }
+        #Membership label {
+            font-size: 18px; 
+            font-weight: bold;
+            color: #2c3e50;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        #Membership input[type="text"], 
+        #Membership input[type="email"], 
+        #Membership input[type="file"] {
+            width: 100%;
+            padding: 14px; 
+            font-size: 16px; 
+            margin-top: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background-color: #f7fbfa;
+        }
+        #Membership input:focus {
+            border-color: #66bb6a; 
+            outline: none;
+            background-color: #ffffff;
+        }
+        #Membership button[type="submit"] {
+            font-size: 18px; 
+            padding: 16px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="text-align: center; margin-top: 20px; margin-bottom: 20px;">
+        <a href="/admin" style="text-decoration: none; color: inherit;">
+            <h1 style="color: #55a659; font-family: 'Times New Roman', serif; font-style: italic; font-size: 3em;">My Atomy Wellness</h1>
+        </a>
+    </div>
+
+    <div class="tab">
+        {% for category in categorized_products.keys() %}
+            <button class="tablinks" onclick="openCategory(event, '{{ category }}')">{{ category }}</button>
+        {% endfor %}
+        <button class="tablinks" onclick="openCategory(event, 'Membership')" style="background-color: #e6f2ff; font-weight: bold; color: #004a99;">Be a Member</button>
+    </div>
+
+    {% for category, products in categorized_products.items() %}
+        <div id="{{ category }}" class="tabcontent">
+            <h2>{{ category }}</h2>
+            <div class="product-grid">
+                {% for product in products %}
+                    <div class="product-card">
+                        {% if product['image_url'] %}
+                            <img src="/static/images/{{ product['image_url'] }}" alt="{{ product['name'] }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 5px; margin-bottom: 10px;">
+                        {% else %}
+                            <div style="width: 100%; height: 200px; background-color: #f1f1f1; border-radius: 5px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; color: #888;">
+                                No Image
+                            </div>
+                        {% endif %}
+
+                        <h3>{{ product['name'] }}</h3>
+                        <p>PHP {{ product['price'] | currency }}</p>
+                        <form action="/add_to_cart" method="POST">
+                            <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                            <button type="submit">Add to Cart</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+
+    <div id="Membership" class="tabcontent">
+        <h2>Become a Partner</h2>
+        <form action="/register_partner" method="POST" enctype="multipart/form-data">
+            <label>Full Name:</label><br>
+            <input type="text" name="fullname" required><br>
+            <label>Email:</label><br>
+            <input type="email" name="email" required><br>
+            <label>Mobile:</label><br>
+            <input type="text" name="mobile" required><br>
+            <label>Username:</label><br>
+            <input type="text" name="username" required><br>
+            <label>Valid ID (Image):</label><br>
+            <input type="file" name="valid_id" accept="image/*" required><br>
+            <button type="submit">Submit Application</button>
+        </form>
+    </div>
+
+    <script>
+        function openCategory(evt, categoryName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablinks");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(categoryName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            var firstTab = document.getElementsByClassName("tablinks")[0];
+            if(firstTab) {
+                firstTab.click();
+            }
+        });
+    </script>
+</body>
+</html>

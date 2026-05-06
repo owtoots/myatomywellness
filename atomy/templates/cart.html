@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Shopping Cart</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 15px; text-align: left; }
+        .checkout-btn { background-color: #28a745; color: white; padding: 10px 20px; text-decoration: none; font-size: 18px; border-radius: 5px; }
+        .qty-btn { background-color: #ddd; border: none; padding: 5px 12px; cursor: pointer; font-size: 16px; border-radius: 3px; }
+        .qty-btn:hover { background-color: #ccc; }
+    </style>
+</head>
+<body>
+
+    <h1>Your Shopping Cart</h1>
+    <a href="/products" style="text-decoration: none; color: #004a99; font-weight: bold;">← Continue Shopping</a>
+
+    {% if cart_items %}
+        <table>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+            </tr>
+            {% for item in cart_items %}
+            <tr>
+                <td>PHP {{ item.price | currency }}</td>
+<td>
+    </td>
+<td>PHP {{ item.total | currency }}</td>
+                
+                <td style="display: flex; align-items: center; gap: 15px; border: none;">
+                    <form action="/update_cart" method="POST" style="margin: 0;">
+                        <input type="hidden" name="product_id" value="{{ item.id }}">
+                        <input type="hidden" name="action" value="decrease">
+                        <button type="submit" class="qty-btn">-</button>
+                    </form>
+                    
+                    <span style="font-size: 18px; font-weight: bold;">{{ item.quantity }}</span>
+                    
+                    <form action="/update_cart" method="POST" style="margin: 0;">
+                        <input type="hidden" name="product_id" value="{{ item.id }}">
+                        <input type="hidden" name="action" value="increase">
+                        <button type="submit" class="qty-btn">+</button>
+                    </form>
+                </td>
+                
+                <td>PHP {{ item.total }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        
+        <p>Total: PHP {{ total_price | currency }}</p>
+        
+        <br><br>
+        <a href="/checkout" class="checkout-btn">Proceed to BPI Checkout</a>
+        
+    {% else %}
+        <p style="margin-top: 30px; font-size: 18px; color: #555;">Your cart is completely empty.</p>
+    {% endif %}
+
+</body>
+</html>
